@@ -54,6 +54,19 @@ Ohne Schlüssel endet das Skript mit Code 0 und lässt `_data/termine*.yml` unve
 
 **Sass/Bootstrap**: `assets/css/main.scss` ist der Einstieg (braucht Front Matter, auch leer, damit Jekyll es verarbeitet) und importiert in dieser Reihenfolge: `_variables.scss` → `_fonts.scss` → `bootstrap` → `font-awesome` → `_custom.scss`. `_sass/_variables.scss` überschreibt die Sass-Variablen von Bootstrap (Farben, Schriften, `$theme-colors`) *vor* dem Import, so übernehmen Komponenten wie `btn-primary` automatisch das Gold der Marke. Markenfarben: Gold `#B0892D` (primär), Dunkel `#252525` (sekundär), Grau `#C4C4C4` (tertiär), siehe Tabelle im README. `_plugins/bootstrap_sass_paths.rb` ist ein Jekyll-Hook, der das Stylesheet-Verzeichnis des Gems `bootstrap` als Sass-Ladepfad registriert (über `Gem::Specification`, weil das Gem keine API `Bootstrap.load_path` mehr hat). So löst sich `@import "bootstrap"` auf, ohne die Quellen einzuchecken. Font Awesome funktioniert genauso über das Gem `font-awesome-sass` und `_plugins/font_awesome_sass_paths.rb`.
 
+## Subagents
+
+Die allgemeinen Subagents kommen aus dem Handbuch und lesen ihre Befehle aus dieser Datei. Dazu kommt unter
+`.claude/agents/` einer, den nur diese Website braucht. Im Container steht er ab dem nächsten Release (Stand
+`main`) bereit.
+
+| Agent | Modell | Aufgabe | Anlass | Ändert |
+|---|---|---|---|---|
+| `wonderbrass-blechsound.de-content-editor` | Sonnet | Inhalte über `_data/*.yml` und `assets/img/` ändern, Daten wie `test/data_test.rb` prüfen | jede inhaltliche Änderung: Bandmitglieder, Fotos, Sponsoren, Anlässe, Navigation, Impressum | `_data/`, `assets/img/`, `test/data_test.rb` |
+
+Ruby und Jekyll fehlen im Sitzungs-Container. `test-runner` kann `bundle exec rake` dort nicht ausführen, die
+Suite läuft in der CI.
+
 ## CI und Release
 
 **Der Deploy auf GitHub Pages ist nicht der Standard-Build von Jekyll im Safe Mode.** Der eingebaute Build von GitHub Pages (Gem `github-pages`) erlaubt weder das Gem `bootstrap` noch eigene `_plugins`, die diese Seite braucht. `.github/workflows/pages.yml` baut die Seite deshalb selbst (`bundle exec jekyll build`) und lädt nur das Ergebnis `_site/` zu Pages hoch. Der Workflow läuft zusätzlich zum Push auf `main` täglich um 05:00 UTC, damit neue oder geänderte Termine aus Konzertmeister ohne Code-Änderung erscheinen. Einmalig nötige Einstellung: Settings → Pages → Build and deployment → Source = „GitHub Actions“.
